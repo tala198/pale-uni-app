@@ -1,12 +1,13 @@
 import { Component, ViewChild, ElementRef, AfterViewInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-linear-regression',
   standalone: true,
   templateUrl: './linear-regression.html',
   styleUrls: ['./linear-regression.css'],
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
 })
 export class LinearRegression implements AfterViewInit {
   @ViewChild('plotArea', { static: true }) plotAreaRef!: ElementRef<HTMLDivElement>;
@@ -25,6 +26,9 @@ export class LinearRegression implements AfterViewInit {
   private xs: number[] = [];
   private ys: number[] = [];
   private learningRate = 0.001;
+  // Manual line inputs
+  manualSlope =0;
+  manualIntercept=0;
 
   ngAfterViewInit(): void {
     const canvasDiv = this.plotAreaRef.nativeElement;
@@ -39,12 +43,23 @@ export class LinearRegression implements AfterViewInit {
     this.ctx = canvas.getContext('2d')!;
 
     // White background
-    this.ctx.fillStyle = 'white';
+    this.ctx.fillStyle =  'white';
     this.ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     canvas.addEventListener('click', (event) => this.addPoint(event));
 
     this.clearCanvas();
+  }
+  
+  applyManualLine() {
+    if (this.manualSlope === null || this.manualIntercept === null) {
+    alert('⚠️ Please enter both slope (m) and intercept (b) before drawing.');
+    return; //this part didnt work with me 
+  } 
+    this.currentSlope = this.manualSlope;
+    this.currentIntercept = this.manualIntercept;
+    this.drawRegressionLine();
+    this.step.set('line');
   }
 
   addPoint(event: MouseEvent) {
@@ -130,7 +145,7 @@ export class LinearRegression implements AfterViewInit {
     this.currentSlope -= this.learningRate * gradientM;
     this.currentIntercept -= this.learningRate * gradientB;
 
-    // Update MSE
+    // Update MSE here
     const mseVal = this.ys.reduce(
       (acc, y, i) => acc + Math.pow(y - (this.currentSlope * this.xs[i] + this.currentIntercept), 2),
       0

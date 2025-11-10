@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { LinearRegression } from './linear-regression';
 
 describe('LinearRegression', () => {
@@ -8,9 +7,8 @@ describe('LinearRegression', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LinearRegression]
-    })
-    .compileComponents();
+      declarations: [LinearRegression], // non-standalone component
+    }).compileComponents();
 
     fixture = TestBed.createComponent(LinearRegression);
     component = fixture.componentInstance;
